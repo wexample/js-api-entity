@@ -105,12 +105,19 @@ function buildSchemasManifest(jsonFiles) {
 // Every entity class of the package, for a client to register the kinds of
 // a hierarchy by: the parent's own package or another, the discriminator in
 // each schema says which class a row hydrates to.
+// An entity another package ships is imported from it, as the repositories
+// manifest does: no class of it is written here.
 function buildEntitiesManifest(jsonFiles) {
-  const names = [...jsonFiles].sort().map((f) => toPascalCase(path.basename(f, '.json')));
   const relativeEntityDir = path.relative(commonDir, entityDir).replaceAll(path.sep, '/');
-  const imports = names.map((n) => `import ${n} from '${relativeEntityDir}/${n}.js';`).join('\n');
+  const entries = [...jsonFiles].sort().map((f) => {
+    const name = toPascalCase(path.basename(f, '.json'));
+    const { package: packageName } = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
 
-  return `${imports}\n\nexport default [\n${names.map((n) => `  ${n},`).join('\n')}\n];\n`;
+    return { name, from: packageName ? `${packageName}/Entity/${name}` : `${relativeEntityDir}/${name}.js` };
+  });
+  const imports = entries.map(({ name, from }) => `import ${name} from '${from}';`).join('\n');
+
+  return `${imports}\n\nexport default [\n${entries.map(({ name }) => `  ${name},`).join('\n')}\n];\n`;
 }
 
 // The parent an entity class extends: the base entity, the parent entity of
