@@ -1,6 +1,6 @@
 # @wexample/js-api-entity
 
-Version: 3.0.3
+Version: 3.0.4
 
 ## Table of Contents
 
