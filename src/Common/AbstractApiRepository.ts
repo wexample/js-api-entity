@@ -67,6 +67,14 @@ type PostEntitiesOptions = {
   entities: AbstractApiEntity[];
   query?: ApiQuery;
 };
+// symfony-api's `PATCH update/{identifier}` (EntityUpdateApiControllerTrait):
+// `payload` is its update DTO — what changes, nothing else.
+type UpdateEntityOptions = {
+  identifier: string | number;
+  payload: Record<string, unknown>;
+  endpoint?: string;
+  query?: ApiQuery;
+};
 type DeleteEntityOptions = {
   identifier: string | number;
   endpoint?: string;
@@ -580,6 +588,23 @@ export default abstract class AbstractApiRepository<
       endpoint: 'create',
       entities,
     });
+  }
+
+  // Part of an entity changed, as the api's update DTO says it: the entity
+  // as it now is.
+  async updateEntity(options: UpdateEntityOptions): Promise<T> {
+    const { identifier, payload, endpoint = 'update', query = {} } = options;
+
+    const data = await this.client
+      .patch({
+        path: this.buildPath(`${endpoint}/${encodeURIComponent(String(identifier))}`),
+        options: { json: payload, searchParams: query },
+      })
+      .json<unknown>();
+
+    const responsePayload = this.extractPayload(data);
+    const item = this.parseApiItem(responsePayload);
+    return this.createFromApiItem(item);
   }
 
   async deleteEntity(options: DeleteEntityOptions): Promise<unknown> {
