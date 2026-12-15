@@ -8,12 +8,7 @@ import type { LiveUpdatesDriverInterface } from './LiveUpdatesDriver';
 // failure; 'reconnect-stopped' a terminal give-up (backoff exhausted) —
 // a reconnection success is observable as 'reconnecting' → 'open'.
 export type LiveUpdatesConnectionStatus =
-  | 'connecting'
-  | 'open'
-  | 'error'
-  | 'reconnecting'
-  | 'reconnect-stopped'
-  | 'closed';
+  'connecting' | 'open' | 'error' | 'reconnecting' | 'reconnect-stopped' | 'closed';
 
 export type LiveUpdatesConnectionOptions = {
   driver: LiveUpdatesDriverInterface;
